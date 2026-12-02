@@ -1,8 +1,8 @@
 # PA2 — ETP-T: a Reliable Transport over UDP
 
-**Team:** _each member's full name, GitHub username and course (CSC 4200 or 5200), one per line; a student working alone lists one_
-**Language:** _C or Python_
-**Our profile:** _one-way delay ___ ms, bottleneck ___ kbit/s — the repository owner's (from `etpt_relay.py --show-profile OWNER`)_
+**Team:** Jackson Boyett (Jackson-Boyett)(4200), Nicholas Liverett (nicholasliverett)(4200)
+**Language:** Python
+**Our profile:** one-way delay 25 ms, bottleneck rate 4000 kbit/s, queue 100 datagrams, seed 753102297
 **Submitted commit:** _the SHA you paste into Canvas_
 
 ## Build and run
@@ -11,7 +11,7 @@
 make build
 ./etpt-recv --port 7001 --out scratch/copy.bin                     # terminal 1
 python3 ~/csc4200-course/project/pa2/etpt_relay.py --listen 7000 \
-        --to 127.0.0.1:7001 --profile OWNER                        # terminal 2
+        --to 127.0.0.1:7001 --profile Jackson-Boyett                        # terminal 2
 ./etpt-send --host 127.0.0.1 --port 7000 --file scratch/small.bin --window 16   # terminal 3
 ```
 
@@ -56,4 +56,4 @@ disclosed in full in `AI_USE.md`. The capture and measurements in `evidence/` co
 from our own programs, run by us. _Every member signs on a line of their own;
 add a line for each member._
 
-**Signed:** _full name_  **Date:** _date_
+**Signed:** Jackson Boyett, Nicholas Liverett  **Date:** 12/3/2026
