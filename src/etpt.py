@@ -36,15 +36,26 @@ def checksum(data):
     """RFC 1071 Internet checksum of `data` (bytes): the one's complement of the
     one's-complement sum of its 16-bit big-endian words, padding an odd byte with 0.
     Chapter 5, Section 5.3.2 works one by hand."""
-    # TODO
-    raise NotImplementedError
+    data = bytes(data)
+    if len(data) % 2:
+        data += b"\x00"
+    total = sum(struct.unpack(f"!{len(data) // 2}H", data))
+    while total >> 16:
+        total = (total & 0xFFFF) + (total >> 16)
+    return ~total & 0xFFFF
 
 
 def encode(flags, seq, ack, payload=b""):
     """Return one complete segment: the 16-byte header (CHECKSUM computed over the
     header with CHECKSUM zero, plus the payload) followed by the payload."""
-    # TODO
-    raise NotImplementedError
+    payload = bytes(payload)
+    if len(payload) > MAX_PAYLOAD:
+        raise ValueError("payload too large")
+    seq &= 0xFFFFFFFF
+    ack &= 0xFFFFFFFF
+    blank = HEADER.pack(VERSION, flags, 0, seq, ack, len(payload), 0)
+    csum = checksum(blank + payload)
+    return HEADER.pack(VERSION, flags, 0, seq, ack, len(payload), csum) + payload
 
 
 class Invalid(Exception):
@@ -59,5 +70,16 @@ def decode(datagram):
     """Return (flags, seq, ack, payload) for a valid segment. Otherwise raise
     Invalid with the reason, applying the checks of Specification Section 6.1
     in that order."""
-    # TODO
-    raise NotImplementedError
+    if len(datagram) < HEADER_SIZE:
+        raise Invalid("short")
+    if checksum(datagram) != 0:
+        raise Invalid("checksum")
+    version, flags, reserved, seq, ack, length, _ = HEADER.unpack_from(datagram)
+    payload = bytes(datagram[HEADER_SIZE:])
+    if (version != VERSION or reserved != 0
+            or flags & ~(SYN | ACK | FIN)
+            or (flags & SYN and flags & FIN)
+            or length != len(payload) or length > MAX_PAYLOAD
+            or (flags & (SYN | FIN) and length)):
+        raise Invalid("header")
+    return flags, seq, ack, payload
