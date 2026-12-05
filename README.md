@@ -15,45 +15,40 @@ python3 ~/csc4200-course/project/pa2/etpt_relay.py --listen 7000 \
 ./etpt-send --host 127.0.0.1 --port 7000 --file scratch/small.bin --window 16   # terminal 3
 ```
 
-_Replace this with anything else a grader needs: dependencies you installed, the
-Python or gcc version you used, how to run your own tests._
+Python 3.12.3
 
 ## What works and what does not
 
-_Be specific and honest. Paste the `Execution: N / 30 points` and `Build and
-repository: N / 10` lines from `make check`. List any test that fails and what
-you believe the cause is. Known limitations go here, not in a footnote. An
-honest "S10 fails because ..." earns more than silence._
+```
+Execution: 30 / 30 points
+Build and repository: 9 / 10
+```
+
+S01–S11, R01–R07, and E01 all pass. The missing point is commit history (3 commits, 2 days). The sweep was a full 72-run CSV taken dirty at `e0a4edc`; every file arrived intact. At W = 128 the window overruns the queue of 100 even at loss 0. That is Go-Back-N, not a failed test.
 
 ## Who did what
 
-_One short paragraph or table per member: what each of you designed, wrote, tested
-and measured. Commit under your own name, so the history agrees with this. Every
-member must still be able to explain every part._
+Jackson Boyett wrote `src/etpt.py` and `src/transport_etpt.py` (`e0a4edc`: checksum, window, timer, Go-Back-N, open and close). Nicholas Liverett ran the capture and the self-check, and wrote `evidence/ANALYSIS.md` and `AI_USE.md`.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `src/...` | |
-| `DESIGN.md` | design document |
-| `AI_USE.md` | AI-use disclosure and log |
-| `evidence/pa2-capture.pcap` | loopback capture of one transfer through the relay |
-| `evidence/measurements.csv` | the full measurement sweep for our profile |
-| `evidence/throughput.svg` | the plot the sweep produced |
-| `evidence/ANALYSIS.md` | our analysis |
-
----
+| `src/etpt.py` | Header, checksum, encode, decode |
+| `src/transport_etpt.py` | Handshake, window, timer, Go-Back-N, FIN |
+| `src/transport.py` | Seam: imports `transport_etpt` |
+| `src/etpt_send.py`, `src/etpt_recv.py` | Given bulk-transfer programs |
+| `DESIGN.md` | Design |
+| `AI_USE.md` | AI-use disclosure |
+| `evidence/pa2-capture.pcap` | One transfer through the relay |
+| `evidence/measurements.csv` | Full sweep |
+| `evidence/throughput.svg` | Plot of that sweep |
+| `evidence/ANALYSIS.md` | Analysis |
 
 ## Authorship statement
 
-Each of us who signs below is an author of this submission. Except where this
-README or `AI_USE.md` says otherwise, we wrote, or rewrote and understand, every
-part of it — code, documents and evidence — and each of us can explain any line of
-it to the instructor or GTA. Each of us is responsible for its correctness,
-including any part a generative AI tool helped us produce. Our use of AI tools is
-disclosed in full in `AI_USE.md`. The capture and measurements in `evidence/` come
-from our own programs, run by us. _Every member signs on a line of their own;
-add a line for each member._
+Each of us who signs below is an author of this submission. Except where this README or `AI_USE.md` says otherwise, we wrote, or rewrote and understand, every part of it — code, documents and evidence — and each of us can explain any line of it to the instructor or GTA. Each of us is responsible for its correctness, including any part a generative AI tool helped us produce. Our use of AI tools is disclosed in full in `AI_USE.md`. The capture and measurements in `evidence/` come from our own programs, run by us.
 
-**Signed:** Jackson Boyett, Nicholas Liverett  **Date:** 12/3/2026
+**Signed:** Jackson Boyett  **Date:** 12/4/2026
+
+**Signed:** Nicholas Liverett  **Date:** 12/4/2026
